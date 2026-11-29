@@ -1,6 +1,8 @@
 package minibankapi.demo.account;
 
 import jakarta.validation.Valid;
+import minibankapi.demo.ai.PageResponse;
+import minibankapi.demo.ai.TransactionResponse;
 import org.springframework.http.HttpStatus;
 
 import org.springframework.web.bind.annotation.*;
@@ -38,5 +40,13 @@ public class AccountController {
         return service.withdraw(id, req.amount());
     }
 
+
+    @GetMapping("/{id}/transactions")
+    public PageResponse<TransactionResponse> history(
+            @PathVariable("id") Long id,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "10") int size) {
+        return service.history(id, page, size);
+    }
 
 }

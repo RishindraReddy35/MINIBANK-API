@@ -4,8 +4,11 @@ import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 import minibankapi.demo.Exception.InsufficientFundsException;
 import minibankapi.demo.Exception.ResourceNotFoundException;
+import minibankapi.demo.ai.PageResponse;
+import minibankapi.demo.ai.TransactionResponse;
 import minibankapi.demo.bussinesslogic.CustomerService;
 import minibankapi.demo.entity.Customer;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,6 +73,15 @@ public class AccountService {
         return String.valueOf(ThreadLocalRandom.current().nextLong(1_000_000_000L, 10_000_000_000L));
     }
 
+    @Transactional(readOnly = true)
+    public PageResponse<TransactionResponse> history(Long accountId, int page, int size) {
+        find(accountId);                                   // 404 if the account does not exist
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        return PageResponse.from(
+                transactions.findByAccountIdOrderByCreatedAtDescIdDesc(accountId, PageRequest.of(safePage, safeSize))
+                        .map(TransactionResponse::from));
+    }
 
 
 
